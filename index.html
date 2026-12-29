@@ -2,360 +2,228 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Гончарная мастерская</title>
 <style>
-  :root{
-    --bg:#f6ead8; --card:#fffaf2; --ink:#4a3428; --accent:#c0623b; --accent2:#8a5a3b;
-    --green:#6fae6f; --shadow:0 2px 8px rgba(74,52,40,.15);
-  }
-  *{box-sizing:border-box; margin:0; padding:0;}
-  body{font-family:Georgia,'Times New Roman',serif; background:var(--bg); color:var(--ink); padding:16px; max-width:980px; margin:0 auto;}
-  h1{font-size:26px; text-align:center; margin-bottom:4px;}
-  .sub{text-align:center; color:#8a6f5c; font-size:14px; margin-bottom:14px;}
-  .topbar{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-bottom:16px;}
-  .stat{background:var(--card); border-radius:12px; padding:8px 16px; box-shadow:var(--shadow); font-size:15px;}
-  .stat b{font-size:18px;}
-  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
-  @media(max-width:760px){.grid{grid-template-columns:1fr;}}
-  .card{background:var(--card); border-radius:14px; padding:14px; box-shadow:var(--shadow);}
-  .card h2{font-size:17px; margin-bottom:10px; border-bottom:2px solid #eadfcd; padding-bottom:6px;}
-  button{font-family:inherit; background:var(--accent); color:#fff; border:none; border-radius:10px; padding:8px 14px; font-size:14px; cursor:pointer; transition:transform .08s, opacity .2s;}
-  button:hover{transform:translateY(-1px);}
-  button:disabled{opacity:.4; cursor:not-allowed; transform:none;}
-  button.sec{background:var(--accent2);}
-  button.small{padding:4px 10px; font-size:13px;}
-  .row{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
-  .hint{font-size:13px; color:#8a6f5c; margin-top:8px;}
-  /* minigame */
-  #trackWrap{display:none; margin-top:10px;}
-  #track{position:relative; height:34px; background:#e8dcc8; border-radius:17px; overflow:hidden; border:2px solid #d8c8ac;}
-  #zone{position:absolute; top:0; bottom:0; background:rgba(111,174,111,.55);}
-  #zoneCore{position:absolute; top:0; bottom:0; background:rgba(70,150,70,.65);}
-  #marker{position:absolute; top:-2px; bottom:-2px; width:6px; background:#3c2a1e; border-radius:3px;}
-  .pot{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:7px 10px; background:#f3e9d7; border-radius:10px; margin-bottom:6px; font-size:14px;}
-  .pot .stars{color:#c98a2d; letter-spacing:1px;}
-  .empty{color:#a08b76; font-size:14px; font-style:italic; padding:6px 0;}
-  .upg{display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed #e2d4bd; gap:8px;}
-  .upg:last-child{border-bottom:none;}
-  .upg .name{font-size:14px;}
-  .upg .desc{font-size:12px; color:#8a6f5c;}
-  .mood-high{color:#3f8f3f; font-weight:bold;}
-  .mood-low{color:#b04a3a; font-weight:bold;}
-  #log{font-size:13px; max-height:110px; overflow-y:auto; background:#f3e9d7; border-radius:10px; padding:8px 10px;}
-  #log div{padding:2px 0; border-bottom:1px dotted #e0d2ba;}
-  .kilnbar{height:8px; background:#e0d2ba; border-radius:4px; flex:1; overflow:hidden;}
-  .kilnbar i{display:block; height:100%; background:var(--accent);}
-  .reset{text-align:center; margin-top:16px;}
-  .reset button{background:#b9a48c; font-size:12px; padding:5px 12px;}
-  .bigpot{font-size:44px; text-align:center; line-height:1;}
+:root{--bg:#2b1d14;--panel:#3a2a1d;--panel2:#463322;--cream:#f0e0c6;--amber:#e0a458;--terra:#c0623b;--dim:#b99b78}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--cream);max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;touch-action:manipulation;overflow-x:hidden}
+header{position:sticky;top:0;z-index:20;background:var(--panel);padding:calc(env(safe-area-inset-top) + 8px) 12px 8px;border-bottom:2px solid #241811;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.hud{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.hud .hstat{background:var(--panel2);border-radius:10px;padding:5px 10px;font-size:14px;white-space:nowrap}
+.hud b{color:var(--amber);font-size:15px}
+.lvlrow{display:flex;align-items:center;gap:8px;margin-top:7px}
+#lvlName{font-size:12px;color:var(--dim);white-space:nowrap}
+.xpwrap{flex:1;height:8px;background:#241811;border-radius:4px;overflow:hidden}
+.xpwrap i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8a5a3b,var(--amber));transition:width .4s}
+main{flex:1;padding:12px 12px 90px}
+.tab{display:none}.tab.active{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--panel);border:1px solid #503b27;border-radius:16px;padding:12px;margin-bottom:12px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.card h2{font-size:16px;color:var(--amber);margin-bottom:8px}
+.hint{font-size:12.5px;color:var(--dim);line-height:1.45}
+button{font-family:inherit;background:var(--terra);color:#fff;border:none;border-radius:12px;min-height:48px;padding:10px 16px;font-size:15px;cursor:pointer;box-shadow:0 3px 0 #7e3d22}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #7e3d22}
+button:disabled{opacity:.45;box-shadow:none;transform:none}
+button.sec{background:#6b4a2e;box-shadow:0 3px 0 #43301d}
+button.small{min-height:40px;padding:6px 12px;font-size:13.5px;border-radius:10px}
+button.big{width:100%;font-size:18px;min-height:56px;letter-spacing:.3px}
+#scene{width:100%;display:block;border-radius:12px;background:#1d130c}
+#wheelDisc{transform-origin:118px 232px}
+.working #wheelDisc{animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.working #arms{animation:knead .55s ease-in-out infinite alternate;transform-origin:118px 190px}
+@keyframes knead{from{transform:rotate(-4deg)}to{transform:rotate(5deg)}}
+.flame{animation:flick .35s ease-in-out infinite alternate;transform-origin:center 262px}
+.flame.f2{animation-duration:.27s}
+@keyframes flick{from{opacity:.75;transform:scaleY(.92)}to{opacity:1;transform:scaleY(1.08)}}
+.types{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.typeBtn{background:var(--panel2);border:2px solid transparent;border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--cream);min-height:0;box-shadow:none;font-size:12.5px}
+.typeBtn.sel{border-color:var(--amber);background:#54402a}
+.typeBtn.locked{opacity:.45}
+.typeBtn svg{width:44px;height:44px}
+.typeBtn .tname{font-size:13px}
+.typeBtn .tinfo{color:var(--dim);font-size:11px}
+#trackWrap{display:none;margin-top:10px}
+#track{position:relative;height:46px;background:#241811;border-radius:23px;overflow:hidden;border:2px solid #503b27}
+#zone{position:absolute;top:0;bottom:0;background:rgba(121,168,96,.45)}
+#zoneCore{position:absolute;top:0;bottom:0;background:rgba(121,200,96,.75)}
+#marker{position:absolute;top:-2px;bottom:-2px;width:7px;background:var(--cream);border-radius:4px;box-shadow:0 0 8px rgba(240,224,198,.8)}
+#craftResult{text-align:center;font-size:14px;margin-top:8px;min-height:20px;color:var(--amber)}
+.potCard{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.potCard svg{width:46px;height:46px;flex:none}
+.potCard .pinfo{flex:1;min-width:0}
+.potCard .pname{font-size:14px}
+.potCard .stars{color:var(--amber);font-size:13px;letter-spacing:1px}
+.potCard .pstat{font-size:12px;color:var(--dim)}
+.empty{color:var(--dim);font-style:italic;font-size:13.5px;padding:6px 2px}
+.kilnbar{height:10px;background:#241811;border-radius:5px;overflow:hidden;margin-top:6px}
+.kilnbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c0623b,#e0a458)}
+#demandBanner{border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px;text-align:center;border:1px solid #503b27}
+.d-low{background:#4a2c22;color:#e8b09a}
+.d-mid{background:#4a3d22;color:#e8d59a}
+.d-high{background:#2e4a26;color:#b9e8a0}
+.upg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed #503b27}
+.upg:last-child{border-bottom:none}
+.upg .name{font-size:14px}
+.upg .desc{font-size:12px;color:var(--dim);margin-top:2px;line-height:1.4}
+.lvlDots{color:var(--amber);font-size:12px;letter-spacing:2px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;display:flex;background:var(--panel);border-top:2px solid #241811;padding-bottom:env(safe-area-inset-bottom);z-index:20;box-shadow:0 -4px 14px rgba(0,0,0,.45)}
+nav button{flex:1;background:none;box-shadow:none;border-radius:0;color:var(--dim);min-height:62px;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button:active{transform:none;box-shadow:none}
+nav button.on{color:var(--amber)}
+nav button .ico{font-size:22px;line-height:1}
+#toast{position:fixed;top:calc(env(safe-area-inset-top) + 74px);left:50%;transform:translateX(-50%) translateY(-8px);background:#f6ead6;color:#3c2a1c;border-radius:12px;padding:9px 16px;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;z-index:50;max-width:88%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.resetRow{text-align:center;margin-top:4px}
+.resetRow button{background:none;box-shadow:none;color:#7a6248;font-size:12px;min-height:36px;text-decoration:underline}
 </style>
 </head>
 <body>
-<h1>🏺 Гончарная мастерская</h1>
-<div class="sub">Лепите горшки, обжигайте их в печи и продавайте, пока спрос высок!</div>
-
-<div class="topbar">
-  <div class="stat">💰 Деньги: <b id="money">0</b> ₽</div>
-  <div class="stat">🪨 Глина: <b id="clay">0</b> шт.</div>
-  <div class="stat" id="moodStat">📈 Спрос: обычный</div>
+<header>
+<div class="hud">
+<div class="hstat">🪙 <b id="hCoins">0</b></div>
+<div class="hstat">🟤 Глина: <b id="hClay">0</b></div>
+<div class="hstat">⚒️ Ур. <b id="hLvl">1</b></div>
 </div>
-
-<div class="grid">
-  <div class="card">
-    <h2>🛒 Лавка глины</h2>
-    <div class="row">
-      <span>Цена: <b id="clayPrice">10</b> ₽/шт.</span>
-      <button class="small" onclick="buyClay(1)">Купить 1</button>
-      <button class="small" onclick="buyClay(5)">Купить 5</button>
-    </div>
-    <div class="hint">Один комок глины — один горшок.</div>
-  </div>
-
-  <div class="card">
-    <h2>🫶 Гончарный круг</h2>
-    <div class="bigpot" id="wheelEmoji">🏺</div>
-    <div class="row" style="justify-content:center; margin-top:8px;">
-      <button id="startBtn" onclick="startForming()">Лепить горшок (1 глина)</button>
-      <button id="stopBtn" style="display:none; background:#3f8f3f;" onclick="stopForming()">Стоп! Готово!</button>
-    </div>
-    <div id="trackWrap">
-      <div id="track">
-        <div id="zone"></div><div id="zoneCore"></div><div id="marker"></div>
-      </div>
-      <div class="hint">Остановите полоску в зелёной зоне: чем ближе к центру, тем выше качество (★1–5).</div>
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>🌿 Полка с сырыми горшками</h2>
-    <div id="rawList"></div>
-    <div class="hint">Сырые горшки нужно обжечь, прежде чем продавать.</div>
-  </div>
-
-  <div class="card">
-    <h2>🔥 Печь <span id="kilnInfo" style="font-size:13px; color:#8a6f5c;"></span></h2>
-    <div id="kilnList"></div>
-  </div>
-
-  <div class="card">
-    <h2>📦 Склад готовых горшков</h2>
-    <div class="row" style="margin-bottom:8px;">
-      <button class="small sec" onclick="sellAll()">Продать всё</button>
-      <span class="hint" id="priceHint" style="margin:0;"></span>
-    </div>
-    <div id="stockList"></div>
-  </div>
-
-  <div class="card">
-    <h2>⬆️ Улучшения мастерской</h2>
-    <div id="upgList"></div>
-  </div>
-
-  <div class="card" style="grid-column:1/-1;">
-    <h2>📜 Дневник мастера</h2>
-    <div id="log"></div>
-  </div>
+<div class="lvlrow"><span id="lvlName">Ученик</span><div class="xpwrap"><i id="xpBar"></i></div></div>
+</header>
+<main>
+<section class="tab active" id="tab-shop">
+<div class="card" style="padding:8px">
+<svg id="scene" viewBox="0 0 360 300" aria-label="Гончарная мастерская">
+<rect width="360" height="300" fill="#4a3524"/>
+<rect y="252" width="360" height="48" fill="#33241a"/>
+<line x1="0" y1="252" x2="360" y2="252" stroke="#241811" stroke-width="3"/>
+<rect x="0" y="0" width="360" height="12" fill="#33241a"/>
+<rect x="46" y="0" width="10" height="252" fill="#3d2c1e" opacity=".7"/>
+<rect x="306" y="0" width="10" height="252" fill="#3d2c1e" opacity=".7"/>
+<rect x="238" y="30" width="72" height="66" rx="6" fill="#e8c890" stroke="#241811" stroke-width="4"/>
+<line x1="274" y1="30" x2="274" y2="96" stroke="#241811" stroke-width="4"/>
+<line x1="238" y1="63" x2="310" y2="63" stroke="#241811" stroke-width="4"/>
+<polygon points="238,96 310,96 348,252 210,252" fill="#e8c890" opacity=".08"/>
+<rect x="14" y="70" width="120" height="8" rx="3" fill="#5c4028"/>
+<g id="shelfPots"></g>
+<g id="tier2" style="display:none">
+<rect x="160" y="46" width="8" height="20" rx="2" fill="#e8dcc0"/>
+<ellipse cx="164" cy="42" rx="4" ry="7" fill="#f0b445" class="flame"/>
+<rect x="150" y="66" width="28" height="5" rx="2" fill="#5c4028"/>
+</g>
+<g id="tier4" style="display:none">
+<rect x="190" y="120" width="44" height="6" rx="3" fill="#5c4028"/>
+<rect x="196" y="100" width="4" height="22" rx="2" fill="#caa06a"/>
+<rect x="208" y="98" width="4" height="24" rx="2" fill="#caa06a"/>
+<rect x="220" y="102" width="4" height="20" rx="2" fill="#caa06a"/>
+</g>
+<g id="tier6" style="display:none">
+<ellipse cx="118" cy="270" rx="80" ry="12" fill="#7e4a30"/>
+<ellipse cx="118" cy="270" rx="60" ry="8" fill="#95603c"/>
+<path d="M30 250 q-6 -26 4 -38 q6 14 4 38z" fill="#5f7a3f"/>
+<path d="M36 250 q2 -30 14 -36 q0 18 -8 36z" fill="#6f8f4a"/>
+<path d="M24 250 h24 l-4 16 h-16z" fill="#a05a36"/>
+</g>
+<g>
+<path d="M280 252 v-52 q0 -28 30 -28 t30 28 v52z" fill="#8a5a3b" stroke="#241811" stroke-width="3"/>
+<path d="M292 252 v-26 q0 -14 18 -14 t18 14 v26z" fill="#241811"/>
+<g id="kilnFlame" style="display:none">
+<path class="flame" d="M304 252 q-6 -12 2 -20 q3 6 6 8 q4 -8 2 -14 q10 8 6 26z" fill="#f0b445"/>
+<path class="flame f2" d="M308 252 q-3 -8 2 -13 q4 5 4 13z" fill="#e06a30"/>
+</g>
+<rect x="300" y="160" width="16" height="16" fill="#6b4a2e" stroke="#241811" stroke-width="2"/>
+</g>
+<g>
+<rect x="66" y="226" width="34" height="8" rx="3" fill="#5c4028"/>
+<rect x="70" y="234" width="6" height="20" fill="#4a3524"/>
+<rect x="90" y="234" width="6" height="20" fill="#4a3524"/>
+<path d="M70 228 q-4 -34 16 -38 q22 -4 24 26 l-4 12z" fill="#7a4a52"/>
+<path d="M74 226 q-2 -26 14 -30 q18 -4 20 22 l-3 8z" fill="#945a63"/>
+<path d="M82 200 q10 6 20 2 l-2 24 q-10 4 -18 0z" fill="#caa06a" opacity=".85"/>
+<circle cx="88" cy="182" r="13" fill="#d9a06a"/>
+<path d="M75 178 q6 -12 22 -6 q6 3 5 9 q-14 -7 -27 -3z" fill="#8a8a8a"/>
+<path d="M80 192 q8 6 16 0 q-2 8 -8 8 t-8 -8z" fill="#9a9a9a"/>
+<circle cx="84" cy="182" r="1.6" fill="#241811"/>
+<circle cx="93" cy="182" r="1.6" fill="#241811"/>
+<g id="arms">
+<path d="M96 204 q16 4 22 16" stroke="#d9a06a" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M86 208 q14 8 26 14" stroke="#c88f5c" stroke-width="7" fill="none" stroke-linecap="round"/>
+</g>
+</g>
+<g>
+<rect x="104" y="242" width="28" height="14" fill="#5c4028"/>
+<rect x="112" y="236" width="12" height="8" fill="#4a3524"/>
+<ellipse cx="118" cy="233" rx="34" ry="9" fill="#6b4a2e" stroke="#241811" stroke-width="2"/>
+<g id="wheelDisc">
+<ellipse cx="118" cy="231" rx="28" ry="7" fill="#8a6a44"/>
+<line x1="92" y1="231" x2="144" y2="231" stroke="#6b4a2e" stroke-width="1.5"/>
+<line x1="118" y1="224" x2="118" y2="238" stroke="#6b4a2e" stroke-width="1.5"/>
+</g>
+<g id="wheelPot"></g>
+</g>
+</svg>
 </div>
-
-<div class="reset"><button onclick="resetGame()">Начать заново</button></div>
-
-<script>
-const SAVE_KEY='pottery_save_v1';
-const BASE_PRICE=[0,15,30,55,90,140];
-const UPG={
-  mixer:{name:'Глиномешалка', desc:'Глина дешевле на 10% за уровень', base:80, max:5},
-  wheel:{name:'Гончарный круг', desc:'Зелёная зона шире — легче лепить', base:120, max:5},
-  kiln:{name:'Кирпичная печь', desc:'Обжиг быстрее, меньше брака', base:150, max:5},
-  sign:{name:'Красивая вывеска', desc:'Цены продажи +10% за уровень', base:200, max:5}
-};
-let S;
-function fresh(){
-  return {money:100, clay:5, raw:[], kiln:[], stock:[], upg:{mixer:0,wheel:0,kiln:0,sign:0},
-          mood:1, moodT:Date.now()+45000, earned:0, sold:0};
-}
-function load(){
-  try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)); if(d && typeof d.money==='number'){S=d; return;}}catch(e){}
-  S=fresh();
-}
-function save(){ try{localStorage.setItem(SAVE_KEY, JSON.stringify(S));}catch(e){} }
-function log(msg){
-  const el=document.getElementById('log');
-  const d=document.createElement('div'); d.textContent=msg;
-  el.prepend(d);
-  while(el.children.length>30) el.removeChild(el.lastChild);
-}
-function clayPrice(){ return Math.max(4, Math.round(10*(1-S.upg.mixer*0.1))); }
-function sellPrice(q){ return Math.round(BASE_PRICE[q]*S.mood*(1+S.upg.sign*0.1)); }
-function fireTime(){ return Math.max(4, 12-S.upg.kiln*2)*1000; }
-function crackChance(){ return Math.max(0.02, 0.15-S.upg.kiln*0.03); }
-function kilnSlots(){ return 2+Math.floor(S.upg.kiln/2); }
-function greenHalf(){ return 8+S.upg.wheel*4; }
-function stars(q){ return '★'.repeat(q)+'☆'.repeat(5-q); }
-
-function buyClay(n){
-  const cost=clayPrice()*n;
-  if(S.money<cost){ log('Не хватает денег на глину.'); return; }
-  S.money-=cost; S.clay+=n;
-  log('Куплено '+n+' комк. глины за '+cost+' ₽.');
-  save(); render();
-}
-
-/* ---- minigame ---- */
-let forming=false, rafId=0, formStart=0, markerPos=50;
-function startForming(){
-  if(forming) return;
-  if(S.clay<1){ log('Нет глины! Купите в лавке.'); return; }
-  S.clay--; save();
-  forming=true; formStart=performance.now();
-  document.getElementById('startBtn').style.display='none';
-  document.getElementById('stopBtn').style.display='';
-  document.getElementById('trackWrap').style.display='block';
-  const gh=greenHalf(), core=gh*0.35;
-  const z=document.getElementById('zone'), c=document.getElementById('zoneCore');
-  z.style.left=(50-gh)+'%'; z.style.width=(gh*2)+'%';
-  c.style.left=(50-core)+'%'; c.style.width=(core*2)+'%';
-  const speed=1.6+S.raw.length*0.05;
-  function frame(t){
-    if(!forming) return;
-    const el=(t-formStart)/1000;
-    markerPos=50+48*Math.sin(el*speed*2);
-    document.getElementById('marker').style.left='calc('+markerPos+'% - 3px)';
-    rafId=requestAnimationFrame(frame);
-  }
-  rafId=requestAnimationFrame(frame);
-  render();
-}
-function stopForming(){
-  if(!forming) return;
-  forming=false; cancelAnimationFrame(rafId);
-  document.getElementById('startBtn').style.display='';
-  document.getElementById('stopBtn').style.display='none';
-  document.getElementById('trackWrap').style.display='none';
-  const diff=Math.abs(markerPos-50), gh=greenHalf();
-  let q;
-  if(diff<=gh*0.35) q=5;
-  else if(diff<=gh) q=4;
-  else if(diff<=gh*2) q=3;
-  else if(diff<=gh*3) q=2;
-  else q=1;
-  S.raw.push({q});
-  log(q>=4 ? 'Отличный горшок! Качество '+stars(q) : 'Горшок вылеплен: '+stars(q));
-  save(); render();
-}
-
-function toKiln(i){
-  if(S.kiln.length>=kilnSlots()){ log('Печь заполнена, подождите обжига.'); return; }
-  const p=S.raw.splice(i,1)[0];
-  S.kiln.push({q:p.q, end:Date.now()+fireTime(), total:fireTime()});
-  log('Горшок отправлен в печь.');
-  save(); render();
-}
-function sellOne(i){
-  const p=S.stock.splice(i,1)[0];
-  const price=sellPrice(p.q);
-  S.money+=price; S.earned+=price; S.sold++;
-  log('Продан горшок '+stars(p.q)+' за '+price+' ₽.');
-  save(); render();
-}
-function sellAll(){
-  if(!S.stock.length){ log('Склад пуст.'); return; }
-  let total=0, n=S.stock.length;
-  S.stock.forEach(p=>{ total+=sellPrice(p.q); });
-  S.money+=total; S.earned+=total; S.sold+=n; S.stock=[];
-  log('Продано '+n+' горшков за '+total+' ₽. Всего заработано: '+S.earned+' ₽.');
-  save(); render();
-}
-function buyUpg(key){
-  const u=UPG[key], lvl=S.upg[key];
-  if(lvl>=u.max) return;
-  const cost=Math.round(u.base*Math.pow(2,lvl));
-  if(S.money<cost){ log('Не хватает денег на улучшение «'+u.name+'».'); return; }
-  S.money-=cost; S.upg[key]++;
-  log('Улучшение «'+u.name+'» → уровень '+S.upg[key]+'!');
-  save(); render();
-}
-function resetGame(){
-  if(!confirm('Сбросить весь прогресс и начать заново?')) return;
-  S=fresh(); forming=false; cancelAnimationFrame(rafId);
-  document.getElementById('startBtn').style.display='';
-  document.getElementById('stopBtn').style.display='none';
-  document.getElementById('trackWrap').style.display='none';
-  document.getElementById('log').innerHTML='';
-  log('Мастерская открылась заново. Удачи!');
-  save(); render();
-}
-
-/* ---- render ---- */
-function esc(s){return s;}
-function render(){
-  document.getElementById('money').textContent=Math.round(S.money);
-  document.getElementById('clay').textContent=S.clay;
-  document.getElementById('clayPrice').textContent=clayPrice();
-  document.getElementById('startBtn').disabled = S.clay<1 && !forming;
-
-  const ms=document.getElementById('moodStat');
-  if(S.mood>1.15){ms.innerHTML='📈 Спрос: <span class="mood-high">высокий (+'+Math.round((S.mood-1)*100)+'%)</span>';}
-  else if(S.mood<0.9){ms.innerHTML='📉 Спрос: <span class="mood-low">низкий ('+Math.round((S.mood-1)*100)+'%)</span>';}
-  else{ms.textContent='📊 Спрос: обычный';}
-
-  // raw shelf
-  const rl=document.getElementById('rawList');
-  rl.innerHTML = S.raw.length ? '' : '<div class="empty">Пока пусто. Вылепите горшок на круге!</div>';
-  S.raw.forEach((p,i)=>{
-    const d=document.createElement('div'); d.className='pot';
-    d.innerHTML='<span>🏺 <span class="stars">'+stars(p.q)+'</span></span>';
-    const b=document.createElement('button'); b.className='small'; b.textContent='В печь 🔥';
-    b.disabled=S.kiln.length>=kilnSlots();
-    b.onclick=()=>toKiln(i); d.appendChild(b); rl.appendChild(d);
-  });
-
-  // kiln
-  document.getElementById('kilnInfo').textContent='(мест: '+S.kiln.length+'/'+kilnSlots()+', брак '+Math.round(crackChance()*100)+'%)';
-  const kl=document.getElementById('kilnList');
-  kl.innerHTML = S.kiln.length ? '' : '<div class="empty">Печь холодная. Отправьте сюда сырой горшок.</div>';
-  S.kiln.forEach((p,i)=>{
-    const d=document.createElement('div'); d.className='pot';
-    d.innerHTML='<span>🔥 <span class="stars">'+stars(p.q)+'</span></span>'+
-      '<div class="kilnbar"><i id="kb'+i+'"></i></div><span id="kt'+i+'" style="font-size:12px; min-width:34px; text-align:right;"></span>';
-    kl.appendChild(d);
-  });
-
-  // stock
-  const sl=document.getElementById('stockList');
-  sl.innerHTML = S.stock.length ? '' : '<div class="empty">Готовых горшков нет.</div>';
-  S.stock.forEach((p,i)=>{
-    const d=document.createElement('div'); d.className='pot';
-    d.innerHTML='<span>🏺 <span class="stars">'+stars(p.q)+'</span> — '+sellPrice(p.q)+' ₽</span>';
-    const b=document.createElement('button'); b.className='small sec'; b.textContent='Продать';
-    b.onclick=()=>sellOne(i); d.appendChild(b); sl.appendChild(d);
-  });
-  document.getElementById('priceHint').textContent='Спрос меняется каждые 45 сек — ловите момент!';
-
-  // upgrades
-  const ul=document.getElementById('upgList'); ul.innerHTML='';
-  for(const key in UPG){
-    const u=UPG[key], lvl=S.upg[key];
-    const d=document.createElement('div'); d.className='upg';
-    const info=document.createElement('div');
-    info.innerHTML='<div class="name">'+u.name+' <b>ур. '+lvl+'/'+u.max+'</b></div><div class="desc">'+u.desc+'</div>';
-    d.appendChild(info);
-    const b=document.createElement('button'); b.className='small';
-    if(lvl>=u.max){ b.textContent='Максимум'; b.disabled=true; }
-    else{
-      const cost=Math.round(u.base*Math.pow(2,lvl));
-      b.textContent=cost+' ₽'; b.disabled=S.money<cost;
-      b.onclick=()=>buyUpg(key);
-    }
-    d.appendChild(b); ul.appendChild(d);
-  }
-  updateKilnBars();
-}
-function updateKilnBars(){
-  const now=Date.now();
-  S.kiln.forEach((p,i)=>{
-    const left=Math.max(0,p.end-now);
-    const bar=document.getElementById('kb'+i), txt=document.getElementById('kt'+i);
-    if(bar) bar.style.width=Math.round(100*(1-left/p.total))+'%';
-    if(txt) txt.textContent=Math.ceil(left/1000)+' с';
-  });
-}
-
-/* ---- tick ---- */
-setInterval(()=>{
-  const now=Date.now();
-  // kiln finishing
-  let changed=false;
-  for(let i=S.kiln.length-1;i>=0;i--){
-    if(S.kiln[i].end<=now){
-      const p=S.kiln.splice(i,1)[0];
-      if(Math.random()<crackChance()){
-        log('💔 Горшок треснул при обжиге... Печь получше снизит брак.');
-      }else{
-        S.stock.push({q:p.q});
-        log('✅ Обжиг завершён: горшок '+stars(p.q)+' на складе.');
-      }
-      changed=true;
-    }
-  }
-  // market mood
-  if(now>=S.moodT){
-    S.mood=Math.round((0.7+Math.random()*0.7)*100)/100;
-    S.moodT=now+45000;
-    log(S.mood>1.15?'📈 На рынке ажиотаж — цены выросли!':(S.mood<0.9?'📉 Покупатели прижались — цены упали.':'📊 Спрос стал обычным.'));
-    changed=true;
-  }
-  if(changed){ save(); render(); } else { updateKilnBars(); }
-},200);
-
-// space bar stops the wheel
-document.addEventListener('keydown',e=>{
-  if(e.code==='Space'&&forming){ e.preventDefault(); stopForming(); }
-});
-
-load();
-log('Добро пожаловать в мастерскую! У вас 100 ₽ и 5 комков глины. Слепите первый горшок.');
-render();
-</script>
+<div class="card">
+<h2>Глина</h2>
+<div class="row">
+<button class="small sec" id="buy1">+1 комок · 5 🪙</button>
+<button class="small sec" id="buy5">+5 комков · <span id="buy5cost">25</span> 🪙</button>
+</div>
+<div class="hint" style="margin-top:6px">Глиномешалка удешевляет глину.</div>
+</div>
+<div class="card">
+<h2>Что лепим?</h2>
+<div class="types" id="typeRow"></div>
+<div id="trackWrap">
+<div id="track"><div id="zone"></div><div id="zoneCore"></div><div id="marker"></div></div>
+<div class="hint" style="margin-top:6px;text-align:center">Жми «Стоп!», когда бегунок в зелёной зоне. Центр — идеал.</div>
+</div>
+<div id="craftResult"></div>
+<div style="margin-top:10px"><button class="big" id="craftBtn">Лепить</button></div>
+</div>
+<div class="card">
+<h2>Печь</h2>
+<div id="kilnStatus" class="hint">Печь свободна.</div>
+<div class="kilnbar"><i id="kilnBar"></i></div>
+<div style="margin-top:10px"><button class="big sec" id="fireBtn">Обжечь горшок</button></div>
+<div class="hint" style="margin-top:6px" id="rawCount"></div>
+</div>
+</section>
+<section class="tab" id="tab-market">
+<div id="demandBanner"></div>
+<div class="card">
+<h2>Готовые изделия</h2>
+<div id="firedList"></div>
+<button class="big" id="sellAll" style="margin-top:6px">Продать всё</button>
+</div>
+<div class="card">
+<h2>Сырые горшки</h2>
+<div id="rawList"></div>
+<div class="hint" style="margin-top:4px">Сырые изделия нужно обжечь в печи — вкладка «Мастерская».</div>
+</div>
+</section>
+<section class="tab" id="tab-upg">
+<div class="card">
+<h2 id="wsTitle">Мастерская</h2>
+<div class="hint" id="wsDesc"></div>
+</div>
+<div class="card">
+<h2>Инструменты</h2>
+<div id="upgList"></div>
+</div>
+<div class="card">
+<h2>Как расти</h2>
+<div class="hint">Опыт дают лепка и продажи. Ур. 3 открывает амфору, ур. 5 — вазу. На ур. 2, 4 и 6 мастерская становится уютнее и богаче. Улучшайте инструменты — они ускоряют работу и поднимают доход.</div>
+</div>
+<div class="resetRow"><button id="resetBtn">Сбросить прогресс</button></div>
+</section>
+</main>
+<nav>
+<button data-tab="tab-shop" class="on"><span class="ico">🏺</span>Мастерская</button>
+<button data-tab="tab-market"><span class="ico">🪙</span>Рынок</button>
+<button data-tab="tab-upg"><span class="ico">⚒️</span>Прокачка</button>
+</nav>
+<div id="toast"></div>
+<script src="game.js"></script>
 </body>
 </html>
